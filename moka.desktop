@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Moka
+Comment=Mantiene despierto el equipo
+Exec=moka
+Icon=moka
+Terminal=false
+Categories=Utility;
+Keywords=café;cafeína;suspender;pantalla;caffeine;awake;
+StartupWMClass=moka

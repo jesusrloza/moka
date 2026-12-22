@@ -1,0 +1,12 @@
+[Unit]
+Description=Mantiene despierto el equipo desde la barra superior (moka)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.cargo/bin/moka daemon
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

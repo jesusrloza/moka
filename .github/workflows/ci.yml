@@ -1,0 +1,36 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable --no-self-update && rustup default stable && rustup component add clippy
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      # El programa de verdad: instalarlo y ver que la cafetera se queda en marcha.
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          .\install.ps1
+          Start-Sleep 5
+          Get-Process moka
+          if (-not (Test-Path $env:LOCALAPPDATA\moka\socket)) { throw 'no atiende a la ventana' }
+          .\uninstall.ps1
+      - if: runner.os == 'macOS'
+        run: |
+          ./install.sh
+          sleep 5
+          pgrep -fl 'moka daemon'
+          test -S ~/Library/Application\ Support/moka/socket
+          ./uninstall.sh
