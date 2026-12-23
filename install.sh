@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instala Moka en Linux o macOS para tu usuario y la arranca; repítelo para actualizar. En Windows: install.ps1
+# Instala moka en Linux o macOS para tu usuario y la arranca; repítelo para actualizar. En Windows: install.ps1
 set -euo pipefail
 cd "$(dirname "$0")"
 bin="$HOME/.cargo/bin/moka"
@@ -24,7 +24,7 @@ PLIST
   # También una arrancada a mano, que impediría arrancar esta.
   pkill -U "$UID" -f "^$bin daemon$" || true
   launchctl bootstrap "gui/$UID" "$agent"
-  echo "Listo: busca la cafetera en la barra de menús."
+  echo "Done: look for the coffee pot in the menu bar."
   exit
 fi
 
@@ -39,4 +39,4 @@ install -Dm644 moka.service "$HOME/.config/systemd/user/moka.service"
 systemctl --user daemon-reload
 systemctl --user enable moka
 systemctl --user restart moka
-echo "Listo: busca la cafetera en la barra superior."
+echo "Done: look for the coffee pot in the top bar."

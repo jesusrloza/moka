@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Quita Moka de tu usuario en Linux o macOS, con sus ajustes.
+# Quita moka de tu usuario en Linux o macOS, con sus ajustes.
 set -euo pipefail
 if [[ "$(uname)" == Darwin ]]; then
   launchctl bootout "gui/$UID/lab.moka" 2>/dev/null || true
@@ -15,4 +15,4 @@ else
   systemctl --user daemon-reload
 fi
 cargo uninstall --root "$HOME/.cargo" moka || true
-echo "Moka desinstalada."
+echo "moka is uninstalled."

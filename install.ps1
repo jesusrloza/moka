@@ -23,4 +23,4 @@ New-Link Programs ''        # menu Inicio
 New-Link Startup 'daemon'   # al iniciar sesion
 Start-Process $bin daemon
 
-Write-Host 'Listo: busca la cafetera junto al reloj, quiza tras la flecha de iconos ocultos.'
+Write-Host 'Done: look for the coffee pot next to the clock, maybe behind the hidden icons arrow.'

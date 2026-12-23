@@ -1,4 +1,4 @@
-# Moka
+# moka
 
 [![CI](https://github.com/jesusrloza/moka/actions/workflows/ci.yml/badge.svg)](https://github.com/jesusrloza/moka/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/github/license/jesusrloza/moka)](LICENSE)
@@ -7,40 +7,40 @@
 [![Windows](https://img.shields.io/badge/Windows-0078d4)](#install)
 [![macOS](https://img.shields.io/badge/macOS-555?logo=apple&logoColor=white)](#install)
 
-**One click and your computer stays awake.** Moka is a coffee pot in your tray: fill it before a long download, a build or
+**One click and your computer stays awake.** moka is a coffee pot in your tray: fill it before a long download, a build or
 a presentation, or set a timer and let it empty itself. One small Rust app for Linux with GNOME, Windows and macOS.
 
-![Moka window in light and dark themes, with the timed mode on](assets/screenshot.png)
+![moka window in light and dark themes, with the timed mode on](assets/screenshot.png)
 
-## Why Moka
+## Why moka
 
-The usual fix is to change your power settings and then forget to change them back. Moka never touches them. If you know
+The usual fix is to change your power settings and then forget to change them back. moka never touches them. If you know
 Caffeine or the Awake mode in PowerToys, it is the same idea, with the same app on three systems.
 
-- **Safe by design.** Moka asks the system not to suspend, and the system drops that request if Moka closes or crashes. A
+- **Safe by design.** moka asks the system not to suspend, and the system drops that request if moka closes or crashes. A
   crash cannot leave your laptop awake all night.
 - **Clear at a glance.** The coffee pot in the tray shows the mode: empty, full or on a timer.
 - **Light.** The background process uses about 8 MB of memory and practically no CPU while idle.[^measured] There is no
   browser engine inside, just one native executable of 23 MB.
-- **Private.** No network code, no account and no telemetry. The only thing it saves is whether to keep the screen on.
+- **Private.** No network code, no account and no telemetry. It only saves the language and whether to keep the screen on.
 
 [^measured]: Resident memory of `moka daemon` 0.1.0 on Ubuntu with GNOME, with the window closed. Windows and macOS have
     not been measured.
 
 ## Modes
 
-| Mode | In the app | What it does | Coffee pot |
-|---|---|---|---|
-| Off | Apagado | Your system settings apply | Empty |
-| Always on | Siempre activo | The computer does not suspend when idle | Full, with steam |
-| Timed | Por tiempo | The same, for 1 minute to 24 hours, then turns itself off | Base full |
+| Mode | What it does | Coffee pot |
+|---|---|---|
+| Off | Your system settings apply | Empty |
+| Always on | The computer does not suspend when idle | Full, with steam |
+| Timed | The same, for 1 minute to 24 hours, then turns itself off | Base full |
 
 A separate option also keeps the screen on, without dimming or locking. If you leave it off, the screen turns off as usual
 while the computer keeps working.
 
 Closing the lid or suspending by hand still suspends the computer.
 
-The interface is in Spanish. The user guide explains the labels in English.
+The interface is in English or Spanish. Change it at the top of the window.
 
 ## User guide
 
@@ -67,7 +67,7 @@ cd moka
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-The installer builds Moka, adds it to your session startup and puts the coffee pot in the tray. To update, run `git pull`
+The installer builds moka, adds it to your session startup and puts the coffee pot in the tray. To update, run `git pull`
 and then the installer again.
 
 - **Linux** needs a GNOME session, a C compiler (`sudo apt install build-essential`) and the AppIndicator extension, which
@@ -79,7 +79,7 @@ The guide has the exact commands for each system.
 
 ## How it works
 
-Moka is one executable with two roles. `moka daemon` owns the tray icon and talks to the system. `moka` opens the window,
+moka is one executable with two roles. `moka daemon` owns the tray icon and talks to the system. `moka` opens the window,
 which sends orders to the daemon and starts it if needed.
 
 | System | How it prevents suspend | How the window reaches the daemon |
@@ -89,13 +89,13 @@ which sends orders to the daemon and starts it if needed.
 | macOS | `caffeinate`, included with the system | D-Bus protocol over a local socket |
 
 - **Fails safe.** In all three, the request belongs to a process, so a crash never leaves the computer awake for good.
-- **One protocol.** Windows and macOS have no session bus, so the same D-Bus interface runs over a socket in Moka's folder.
+- **One protocol.** Windows and macOS have no session bus, so the same D-Bus interface runs over a socket in moka's folder.
 - **Native title bar on GNOME.** The window uses X11 through XWayland on purpose. On Wayland it would have to draw its own
   title bar, with buttons that do not match the system.
 - **Tested on the three systems.** On every push, CI runs clippy and the tests on all of them. On Windows and macOS it also
-  installs Moka and checks that the daemon is listening.
+  installs moka and checks that the daemon is listening.
 
-I develop Moka and use it daily on Ubuntu with GNOME. The Windows and macOS versions have had much less real use, so please
+I develop moka and use it daily on Ubuntu with GNOME. The Windows and macOS versions have had much less real use, so please
 open an issue if something fails.
 
 ## Development

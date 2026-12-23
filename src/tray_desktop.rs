@@ -2,6 +2,7 @@
 //! principal; el resto cambia el estado con `Handle` y avisa para que se redibuje.
 use crate::bus::{self, Mode, RawStatus};
 use crate::daemon::{State, TIMES, after};
+use crate::lang::tr;
 use crate::theme;
 use eframe::egui::Color32;
 use std::error::Error;
@@ -76,28 +77,34 @@ pub fn run(state: State, start: impl FnOnce(Handle<State>) -> Result<(), Box<dyn
 
 impl<F: FnOnce(Handle<State>) -> Result<(), Box<dyn Error>>> App<F> {
     fn draw(&mut self) -> Result<(), Box<dyn Error>> {
-        let Ok(state) = self.handle.state.lock() else { return Err("Moka se está cerrando".into()) };
+        let Ok(state) = self.handle.state.lock() else { return Err(tr("moka is closing", "moka se está cerrando").into()) };
         let (status, mode) = (bus::pack(&state.status), state.status.mode);
         drop(state);
         if self.drawn.as_ref() == Some(&status) {
             return Ok(());
         }
-        let (_, _, keep_screen, error) = &status;
+        let (_, _, keep_screen, error, _) = &status;
         let menu = Menu::new();
         menu.append(&MenuItem::new(bus::describe(mode), false, None))?;
         if !error.is_empty() {
             menu.append(&MenuItem::new(error, false, None))?;
         }
         menu.append(&PredefinedMenuItem::separator())?;
-        menu.append(&CheckMenuItem::with_id("off", "Apagado", true, mode == Mode::Off, None))?;
-        menu.append(&CheckMenuItem::with_id("always", "Siempre activo", true, mode == Mode::Always, None))?;
-        for (label, minutes) in TIMES {
-            menu.append(&MenuItem::with_id(minutes.to_string(), label, true, None))?;
+        menu.append(&CheckMenuItem::with_id("off", tr("Off", "Apagado"), true, mode == Mode::Off, None))?;
+        menu.append(&CheckMenuItem::with_id("always", tr("Always on", "Siempre activo"), true, mode == Mode::Always, None))?;
+        for (english, spanish, minutes) in TIMES {
+            menu.append(&MenuItem::with_id(minutes.to_string(), tr(english, spanish), true, None))?;
         }
         menu.append(&PredefinedMenuItem::separator())?;
-        menu.append(&CheckMenuItem::with_id("screen", "Mantener pantalla encendida", true, *keep_screen, None))?;
-        menu.append(&MenuItem::with_id("open", "Abrir Moka…", true, None))?;
-        menu.append(&MenuItem::with_id("quit", "Salir", true, None))?;
+        menu.append(&CheckMenuItem::with_id(
+            "screen",
+            tr("Keep the screen on", "Mantener pantalla encendida"),
+            true,
+            *keep_screen,
+            None,
+        ))?;
+        menu.append(&MenuItem::with_id("open", tr("Open moka…", "Abrir moka…"), true, None))?;
+        menu.append(&MenuItem::with_id("quit", tr("Quit", "Salir"), true, None))?;
 
         let tray = match &self.tray {
             Some(tray) => tray,
@@ -107,7 +114,7 @@ impl<F: FnOnce(Handle<State>) -> Result<(), Box<dyn Error>>> App<F> {
         tray.set_icon_templated(Some(icon(mode)?))?;
         #[cfg(windows)]
         tray.set_icon(Some(icon(mode)?))?;
-        tray.set_tooltip(Some(format!("Moka. {}", bus::describe(mode))))?;
+        tray.set_tooltip(Some(format!("moka. {}", bus::describe(mode))))?;
         tray.set_menu(Some(Box::new(menu)));
         self.drawn = Some(status);
         Ok(())
@@ -148,7 +155,7 @@ impl<F: FnOnce(Handle<State>) -> Result<(), Box<dyn Error>>> ApplicationHandler<
             Event::Open => self.choose(events, "open"),
         }
         if let Err(e) = self.draw() {
-            eprintln!("moka: no pude actualizar el icono: {e}");
+            eprintln!("moka: {}: {e}", tr("could not update the icon", "no pude actualizar el icono"));
         }
     }
 

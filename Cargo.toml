@@ -2,7 +2,7 @@
 name = "moka"
 version = "0.1.0"
 edition = "2024"
-description = "Mantiene despierto el equipo desde una cafetera en la barra superior"
+description = "Keeps your computer awake from a coffee pot in the tray"
 license = "MIT"
 repository = "https://github.com/jesusrloza/moka"
 

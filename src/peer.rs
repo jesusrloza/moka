@@ -1,5 +1,6 @@
-//! D-Bus sin bus, para Windows y macOS: la ventana se conecta al daemon por un socket en la carpeta de Moka.
+//! D-Bus sin bus, para Windows y macOS: la ventana se conecta al daemon por un socket en la carpeta de moka.
 use crate::bus::{self, MokaProxy};
+use crate::lang::tr;
 use std::error::Error;
 #[cfg(unix)]
 use std::os::unix::net::{UnixListener, UnixStream};
@@ -29,7 +30,7 @@ pub fn listen<S: zbus::object_server::Interface + Clone>(socket: &Path, service:
             let service = service.clone();
             thread::spawn(move || {
                 if let Err(e) = serve(stream, service) {
-                    eprintln!("moka: falló la conexión con la ventana: {e}");
+                    eprintln!("moka: {}: {e}", tr("the connection to the window failed", "falló la conexión con la ventana"));
                 }
             });
         }
@@ -59,7 +60,7 @@ mod tests {
         }
 
         fn status(&self) -> bus::RawStatus {
-            ("always".into(), 0, true, String::new())
+            ("always".into(), 0, true, String::new(), false)
         }
     }
 

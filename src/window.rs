@@ -1,5 +1,7 @@
 //! Ventana: los mismos controles que el menú de la barra, más los minutos a medida.
 use crate::bus::{self, Mode, MokaProxy, Status};
+use crate::lang;
+use crate::lang::tr;
 use crate::theme::{self, Palette};
 use eframe::egui::{
     self, Align, Align2, Button, CentralPanel, DragValue, FontId, Frame, Image, ImageSource, Key, Layout, Margin, Rect, RichText,
@@ -19,6 +21,7 @@ struct Window {
 pub fn run() -> Result<(), Box<dyn Error>> {
     let moka = bus::connect()?;
     let status = bus::unpack(moka.status()?);
+    lang::set(status.spanish);
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_app_id("moka")
@@ -38,16 +41,17 @@ pub fn run() -> Result<(), Box<dyn Error>> {
         egui_extras::install_image_loaders(&cc.egui_ctx);
         Ok(Box::new(Window { moka, palette, status, read: Instant::now(), minutes: 45 }))
     };
-    Ok(eframe::run_native("Moka", options, Box::new(create))?)
+    Ok(eframe::run_native("moka", options, Box::new(create))?)
 }
 
 fn remaining(end: SystemTime) -> String {
     let minutes = end.duration_since(SystemTime::now()).unwrap_or_default().as_secs().div_ceil(60);
-    match (minutes / 60, minutes % 60) {
-        (0, m) => format!("quedan {m} min"),
-        (h, 0) => format!("quedan {h} h"),
-        (h, m) => format!("quedan {h} h {m} min"),
-    }
+    let time = match (minutes / 60, minutes % 60) {
+        (0, m) => format!("{m} min"),
+        (h, 0) => format!("{h} h"),
+        (h, m) => format!("{h} h {m} min"),
+    };
+    format!("{}{time}{}", tr("", "quedan "), tr(" left", ""))
 }
 
 impl Window {
@@ -61,21 +65,28 @@ impl Window {
 
     fn refresh(&mut self) {
         match self.moka.status() {
-            Ok(raw) => self.status = bus::unpack(raw),
+            Ok(raw) => {
+                self.status = bus::unpack(raw);
+                lang::set(self.status.spanish);
+            }
             Err(_) => {
                 self.status.mode = Mode::Off;
-                self.status.error = "Moka se cerró. Vuelve a abrirla para usarla.".into();
+                self.status.error =
+                    tr("moka closed. Open it again to use it.", "moka se cerró. Vuelve a abrirla para usarla.").into();
             }
         }
     }
 
-    fn header(&self, ui: &mut egui::Ui) {
+    fn header(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
             ui.add(Image::new(include_image!("../assets/moka.svg")).fit_to_exact_size(vec2(60.0, 60.0)));
             ui.add_space(6.0);
             ui.vertical(|ui| {
                 ui.add_space(4.0);
-                ui.label(RichText::new("Moka").size(26.0).strong());
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new("moka").size(26.0).strong());
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| self.languages(ui));
+                });
                 let mut text = bus::describe(self.status.mode);
                 if let Mode::Until(end) = self.status.mode {
                     text = format!("{text} · {}", remaining(end));
@@ -87,6 +98,19 @@ impl Window {
         let (line, _) = ui.allocate_exact_size(vec2(ui.available_width(), 2.0), Sense::hover());
         theme::gradient_line(ui.painter(), line, &self.palette);
         ui.add_space(6.0);
+    }
+
+    fn languages(&mut self, ui: &mut egui::Ui) {
+        // De derecha a izquierda.
+        for (spanish, name) in [(true, "Español"), (false, "English")] {
+            let chosen = self.status.spanish == spanish;
+            let color = if chosen { self.palette.accent } else { self.palette.muted };
+            let button = ui.add(Button::new(RichText::new(name).size(13.0).color(color)).frame(false));
+            button.widget_info(|| WidgetInfo::selected(Role::RadioButton, true, chosen, name));
+            if button.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                self.send(self.moka.spanish(spanish));
+            }
+        }
     }
 
     fn mode_card(&self, ui: &mut egui::Ui, icon: ImageSource<'static>, name: &str, about: &str, selected: bool) -> bool {
@@ -113,19 +137,21 @@ impl Window {
                 }
             }
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                let label = RichText::new("Iniciar").color(self.palette.background).strong();
+                let label = RichText::new(tr("Start", "Iniciar")).color(self.palette.background).strong();
                 if ui.add(Button::new(label).fill(self.palette.accent)).clicked() {
                     self.send(self.moka.timed(self.minutes));
                 }
                 let minutes = DragValue::new(&mut self.minutes).range(1..=24 * 60).suffix(" min");
-                ui.add(minutes).on_hover_text("Arrastra, o haz clic para escribir los minutos");
+                ui.add(minutes)
+                    .on_hover_text(tr("Drag, or click to type the minutes", "Arrastra, o haz clic para escribir los minutos"));
             });
         });
     }
 
     fn screen_switch(&mut self, ui: &mut egui::Ui) {
         let on = self.status.keep_screen;
-        let (name, about) = ("Mantener pantalla encendida", "Si no, se apaga y bloquea como siempre");
+        let name = tr("Keep the screen on", "Mantener pantalla encendida");
+        let about = tr("Otherwise it turns off and locks as usual", "Si no, se apaga y bloquea como siempre");
         let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), 60.0), Sense::click());
         response.widget_info(|| WidgetInfo::selected(Role::CheckBox, true, on, format!("{name}. {about}")));
         let p = &self.palette;
@@ -169,26 +195,48 @@ impl eframe::App for Window {
             self.header(ui);
             let mode = self.status.mode;
             let icon = include_image!("../assets/moka-off-symbolic.svg");
-            if self.mode_card(ui, icon, "Apagado", "Suspende y atenúa según tu sistema", mode == Mode::Off) {
+            if self.mode_card(
+                ui,
+                icon,
+                tr("Off", "Apagado"),
+                tr("Suspends and dims as your system says", "Suspende y atenúa según tu sistema"),
+                mode == Mode::Off,
+            ) {
                 self.send(self.moka.turn_off());
             }
             let icon = include_image!("../assets/moka-always-symbolic.svg");
-            if self.mode_card(ui, icon, "Siempre activo", "No suspende hasta que lo apagues", mode == Mode::Always) {
+            if self.mode_card(
+                ui,
+                icon,
+                tr("Always on", "Siempre activo"),
+                tr("Does not suspend until you turn it off", "No suspende hasta que lo apagues"),
+                mode == Mode::Always,
+            ) {
                 self.send(self.moka.always());
             }
             let icon = include_image!("../assets/moka-timed-symbolic.svg");
             let about = match mode {
-                Mode::Until(_) => format!("En marcha; toca para reiniciar con {} min", self.minutes),
-                _ => format!("Empieza con {} min; luego se apaga solo", self.minutes),
+                Mode::Until(_) => {
+                    format!("{} {} min", tr("Running; click to restart with", "En marcha; toca para reiniciar con"), self.minutes)
+                }
+                _ => format!(
+                    "{} {} min{}",
+                    tr("Starts with", "Empieza con"),
+                    self.minutes,
+                    tr("; then turns itself off", "; luego se apaga solo")
+                ),
             };
-            if self.mode_card(ui, icon, "Por tiempo", &about, matches!(mode, Mode::Until(_))) {
+            if self.mode_card(ui, icon, tr("Timed", "Por tiempo"), &about, matches!(mode, Mode::Until(_))) {
                 self.send(self.moka.timed(self.minutes));
             }
             self.times(ui);
             ui.add_space(4.0);
             self.screen_switch(ui);
             let (note, color) = match self.status.error.as_str() {
-                "" => ("Cerrar la tapa sigue suspendiendo el equipo.", self.palette.muted),
+                "" => (
+                    tr("Closing the lid still suspends the computer.", "Cerrar la tapa sigue suspendiendo el equipo."),
+                    self.palette.muted,
+                ),
                 error => (error, self.palette.error),
             };
             ui.label(RichText::new(note).size(13.0).color(color));

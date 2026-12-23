@@ -1,7 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Moka
-Comment=Mantiene despierto el equipo
+Name=moka
+Comment=Keeps the computer awake
+Comment[es]=Mantiene despierto el equipo
 Exec=moka
 Icon=moka
 Terminal=false

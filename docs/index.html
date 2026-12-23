@@ -4,24 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Moka: user guide</title>
-<meta name="description" content="Moka sits in the tray and stops your computer from suspending, always or for as long as you choose. For Linux with GNOME, Windows and macOS.">
+<title>moka: user guide</title>
+<meta name="description" content="moka sits in the tray and stops your computer from suspending, always or for as long as you choose. For Linux with GNOME, Windows and macOS.">
 <link rel="icon" href="../assets/moka.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <header class="top">
-<a class="brand" href="index.html"><img src="../assets/moka.svg" alt="" width="36" height="36">Moka</a>
+<a class="brand" href="index.html"><img src="../assets/moka.svg" alt="" width="36" height="36">moka</a>
 <a class="source" href="https://github.com/jesusrloza/moka">Source code</a>
 <nav class="lang" aria-label="Language"><a href="index.html" lang="en" hreflang="en" aria-current="page">English</a><a href="es.html" lang="es" hreflang="es" onclick="this.hash = location.hash">Español</a></nav>
 </header>
 <div class="hero">
 <div>
 <h1>Keep your computer awake from a coffee pot</h1>
-<p>Moka sits in the tray and stops your computer from suspending, always or for as long as you choose. For Linux with GNOME, Windows and macOS.</p>
+<p>moka sits in the tray and stops your computer from suspending, always or for as long as you choose. For Linux with GNOME, Windows and macOS.</p>
 </div>
-<img src="../assets/screenshot.png" alt="Moka window in light and dark themes, with the timed mode on" width="840" height="530">
+<img src="../assets/screenshot.png" alt="moka window in light and dark themes, with the timed mode on" width="840" height="530">
 </div>
 <div class="layout">
 <nav class="toc" aria-label="On this page">
@@ -36,7 +36,7 @@
 <main id="content" tabindex="-1">
 <section aria-labelledby="install">
 <h2 id="install">Install</h2>
-<p>Moka is built from source, so you need a recent version of <a href="https://rustup.rs">Rust</a> (run <code>rustup update</code> if you already have it). To update Moka later, run <code>git pull</code> and then the installer again.</p>
+<p>moka is built from source, so you need a recent version of <a href="https://rustup.rs">Rust</a> (run <code>rustup update</code> if you already have it). To update moka later, run <code>git pull</code> and then the installer again.</p>
 <h3 id="linux">Linux</h3>
 <div class="table" role="region" tabindex="0" aria-label="Linux: Dependency, Used for">
 <table>
@@ -52,8 +52,8 @@
 <pre tabindex="0"><code>git clone https://github.com/jesusrloza/moka
 cd moka
 ./install.sh</code></pre>
-<p>This installs the executable in <code>~/.cargo/bin</code>, the icon, an application menu entry and a systemd service that starts Moka with each session.</p>
-<p>Moka needs a GNOME session. On KDE and other desktops the icon appears, but turning Moka on shows a warning that the system did not accept the change.</p>
+<p>This installs the executable in <code>~/.cargo/bin</code>, the icon, an application menu entry and a systemd service that starts moka with each session.</p>
+<p>moka needs a GNOME session. On KDE and other desktops the icon appears, but turning moka on shows a warning that the system did not accept the change.</p>
 <h3 id="windows">Windows</h3>
 <p>Run this in PowerShell. Rust needs the C++ build tools to link the program.</p>
 <pre tabindex="0"><code>winget install Git.Git Rustlang.Rustup
@@ -62,34 +62,34 @@ winget install Microsoft.VisualStudio.2022.BuildTools --override "--wait --passi
 <pre tabindex="0"><code>git clone https://github.com/jesusrloza/moka
 cd moka
 powershell -ExecutionPolicy Bypass -File install.ps1</code></pre>
-<p>This installs the executable in <code>%USERPROFILE%\.cargo\bin</code>, a Start menu entry and a Startup entry that launches Moka with each session. Windows usually hides new icons behind the arrow next to the clock; drag Moka out to keep it visible.</p>
+<p>This installs the executable in <code>%USERPROFILE%\.cargo\bin</code>, a Start menu entry and a Startup entry that launches moka with each session. Windows usually hides new icons behind the arrow next to the clock; drag moka out to keep it visible.</p>
 <h3 id="macos">macOS</h3>
 <pre tabindex="0"><code>xcode-select --install    # compiler and git
 git clone https://github.com/jesusrloza/moka
 cd moka
 ./install.sh</code></pre>
-<p>This installs the executable in <code>~/.cargo/bin</code> and a LaunchAgent that starts Moka with each session. It does not add an app to Applications: you use it from the menu bar.</p>
+<p>This installs the executable in <code>~/.cargo/bin</code> and a LaunchAgent that starts moka with each session. It does not add an app to Applications: you use it from the menu bar.</p>
 </section>
 
 <section aria-labelledby="use">
 <h2 id="use">Use it</h2>
 <p>Click the coffee pot in the tray and choose a mode. The pot shows which one is on.</p>
-<div class="table" role="region" tabindex="0" aria-label="Use it: Mode, In the app">
+<div class="table" role="region" tabindex="0" aria-label="Use it: Mode, What it does">
 <table>
-<thead><tr><th scope="col">Mode</th><th scope="col">In the app</th><th scope="col">What it does</th><th scope="col">Coffee pot</th></tr></thead>
+<thead><tr><th scope="col">Mode</th><th scope="col">What it does</th><th scope="col">Coffee pot</th></tr></thead>
 <tbody>
-<tr><th scope="row">Off</th><td>Apagado</td><td>Your system settings apply</td><td>Empty</td></tr>
-<tr><th scope="row">Always on</th><td>Siempre activo</td><td>The computer does not suspend when idle</td><td>Full, with steam</td></tr>
-<tr><th scope="row">Timed</th><td>Por tiempo</td><td>The same, for 1 minute to 24 hours, then turns itself off</td><td>Base full</td></tr>
+<tr><th scope="row">Off</th><td>Your system settings apply</td><td>Empty</td></tr>
+<tr><th scope="row">Always on</th><td>The computer does not suspend when idle</td><td>Full, with steam</td></tr>
+<tr><th scope="row">Timed</th><td>The same, for 1 minute to 24 hours, then turns itself off</td><td>Base full</td></tr>
 </tbody>
 </table>
 </div>
-<p>The interface is in Spanish. In the tray menu, «Abrir Moka…» opens the window and «Salir» quits. In the window, «Iniciar» starts the timer with the minutes you set.</p>
+<p>In the tray menu, Open moka… opens the window and Quit closes it for good. In the window, Start begins the timer with the minutes you set. Choose English or Spanish at the top of the window; the tray menu follows.</p>
 <h3 id="screen">Keep the screen on</h3>
-<p>Turn on «Mantener pantalla encendida» to also stop the screen from dimming and locking. Without it, the screen turns off as usual while the computer keeps working.</p>
-<p>Moka remembers this option but not the mode: it always starts off.</p>
+<p>Turn on Keep the screen on to also stop the screen from dimming and locking. Without it, the screen turns off as usual while the computer keeps working.</p>
+<p>moka remembers this option and the language, but not the mode: it always starts off.</p>
 <h3 id="limits">What it does not change</h3>
-<p>Moka never edits your power settings. It asks the system not to suspend, and the system drops that request if Moka closes or crashes. Closing the lid or suspending by hand still suspends the computer.</p>
+<p>moka never edits your power settings. It asks the system not to suspend, and the system drops that request if moka closes or crashes. Closing the lid or suspending by hand still suspends the computer.</p>
 </section>
 
 <section aria-labelledby="control">
@@ -99,13 +99,13 @@ cd moka
 <thead><tr><th scope="col">To</th><th scope="col">Linux</th><th scope="col">Windows</th><th scope="col">macOS</th></tr></thead>
 <tbody>
 <tr><th scope="row">Stop it starting with the session</th><td><code>systemctl --user disable moka</code></td><td>Settings, Apps, Startup</td><td><code>launchctl disable gui/$UID/lab.moka</code></td></tr>
-<tr><th scope="row">Bring it back after quitting</th><td>Open Moka</td><td>Open Moka</td><td>Run <code>moka</code> in the terminal</td></tr>
+<tr><th scope="row">Bring it back after quitting</th><td>Open moka</td><td>Open moka</td><td>Run <code>moka</code> in the terminal</td></tr>
 <tr><th scope="row">See its messages</th><td><code>journalctl --user -u moka</code></td><td>Quit, then run <code>moka daemon</code> in the terminal</td><td>Quit, then run <code>moka daemon</code> in the terminal</td></tr>
 <tr><th scope="row">Uninstall it, including its settings</th><td><code>./uninstall.sh</code></td><td><code>powershell -ExecutionPolicy Bypass -File uninstall.ps1</code></td><td><code>./uninstall.sh</code></td></tr>
 </tbody>
 </table>
 </div>
-<p>The only thing Moka stores is the screen option:</p>
+<p>moka only stores the screen option and the language:</p>
 <div class="table" role="region" tabindex="0" aria-label="Control the service: System, Settings file">
 <table>
 <thead><tr><th scope="col">System</th><th scope="col">Settings file</th></tr></thead>
@@ -130,7 +130,7 @@ cd moka
 
 <section aria-labelledby="check">
 <h2 id="check">Check what is keeping your computer awake</h2>
-<p>These commands list every program that is preventing suspend, Moka included:</p>
+<p>These commands list every program that is preventing suspend, moka included:</p>
 <div class="table" role="region" tabindex="0" aria-label="Check what is keeping your computer awake: System, Command">
 <table>
 <thead><tr><th scope="col">System</th><th scope="col">Command</th></tr></thead>

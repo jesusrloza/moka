@@ -1,6 +1,7 @@
 //! La cafetera en la barra superior de Linux (StatusNotifierItem).
 use crate::bus::{self, Mode};
 use crate::daemon::{State, TIMES, after};
+use crate::lang::tr;
 pub use ksni::blocking::Handle;
 use ksni::blocking::TrayMethods;
 use ksni::menu::{CheckmarkItem, MenuItem, RadioGroup, RadioItem, StandardItem};
@@ -10,7 +11,7 @@ use std::{env, fs, io, process};
 
 pub fn show(state: State) -> Result<Handle<State>, Box<dyn Error>> {
     install_icons()?;
-    // Al iniciar sesión Moka puede arrancar antes que la barra: espera a que aparezca en vez de fallar.
+    // Al iniciar sesión moka puede arrancar antes que la barra: espera a que aparezca en vez de fallar.
     Ok(state.assume_sni_available(true).spawn()?)
 }
 
@@ -20,7 +21,7 @@ impl ksni::Tray for State {
     }
 
     fn title(&self) -> String {
-        format!("Moka. {}", bus::describe(self.status.mode))
+        format!("moka. {}", bus::describe(self.status.mode))
     }
 
     fn icon_theme_path(&self) -> String {
@@ -60,29 +61,42 @@ impl ksni::Tray for State {
                     tray.set_mode(match chosen {
                         0 => Mode::Off,
                         1 => Mode::Always,
-                        n => after(TIMES[n - 2].1),
+                        n => after(TIMES[n - 2].2),
                     })
                 }),
-                options: ["Apagado", "Siempre activo"].into_iter().chain(TIMES.map(|(label, _)| label)).map(option).collect(),
+                options: [tr("Off", "Apagado"), tr("Always on", "Siempre activo")]
+                    .into_iter()
+                    .chain(TIMES.map(|(english, spanish, _)| tr(english, spanish)))
+                    .map(option)
+                    .collect(),
             }
             .into(),
             MenuItem::Separator,
             CheckmarkItem {
-                label: "Mantener pantalla encendida".into(),
+                label: tr("Keep the screen on", "Mantener pantalla encendida").into(),
                 checked: self.status.keep_screen,
                 activate: Box::new(|tray: &mut Self| tray.set_keep_screen(!tray.status.keep_screen)),
                 ..Default::default()
             }
             .into(),
-            StandardItem { label: "Abrir Moka…".into(), activate: Box::new(Self::open_window), ..Default::default() }.into(),
-            StandardItem { label: "Salir".into(), activate: Box::new(|_| process::exit(0)), ..Default::default() }.into(),
+            StandardItem {
+                label: tr("Open moka…", "Abrir moka…").into(),
+                activate: Box::new(Self::open_window),
+                ..Default::default()
+            }
+            .into(),
+            StandardItem { label: tr("Quit", "Salir").into(), activate: Box::new(|_| process::exit(0)), ..Default::default() }
+                .into(),
         ]);
         items
     }
 }
 
 fn icons_folder() -> io::Result<PathBuf> {
-    Ok(PathBuf::from(env::var_os("XDG_RUNTIME_DIR").ok_or(io::Error::other("falta XDG_RUNTIME_DIR"))?).join("moka"))
+    Ok(PathBuf::from(
+        env::var_os("XDG_RUNTIME_DIR").ok_or(io::Error::other(tr("XDG_RUNTIME_DIR is missing", "falta XDG_RUNTIME_DIR")))?,
+    )
+    .join("moka"))
 }
 
 /// GNOME lee los iconos de una carpeta; van dentro del ejecutable y se escriben en la temporal de la sesión.

@@ -30,7 +30,8 @@ mod imp {
         // Conexión propia: la del servicio espera a la bandeja, y la bandeja espera aquí. En una sola se bloquearían.
         let session = SessionManagerProxy::new(&Connection::session()?)?;
         let flags = if keep_screen { SUSPEND | IDLE } else { SUSPEND };
-        let cookie = session.inhibit("moka", 0, "Moka mantiene despierto el equipo", flags)?;
+        let reason = crate::lang::tr("moka keeps the computer awake", "moka mantiene despierto el equipo");
+        let cookie = session.inhibit("moka", 0, reason, flags)?;
         Ok(Inhibitor { session, cookie })
     }
 
@@ -66,19 +67,21 @@ mod imp {
         });
         match answered.recv() {
             Ok(true) => Ok(Inhibitor { release, thread }),
-            _ => Err(io::Error::other("Windows lo rechazó")),
+            _ => Err(io::Error::other(crate::lang::tr("Windows refused", "Windows lo rechazó"))),
         }
     }
 
     impl Inhibitor {
         pub fn release(self) -> io::Result<()> {
             drop(self.release);
-            self.thread.join().map_err(|_| io::Error::other("falló el hilo que lo mantenía"))
+            self.thread
+                .join()
+                .map_err(|_| io::Error::other(crate::lang::tr("the thread holding it failed", "falló el hilo que lo mantenía")))
         }
     }
 }
 
-/// macOS trae `caffeinate`; con `-w` termina también si Moka muere.
+/// macOS trae `caffeinate`; con `-w` termina también si moka muere.
 #[cfg(target_os = "macos")]
 mod imp {
     use std::io;

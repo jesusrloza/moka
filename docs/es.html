@@ -4,24 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Moka: guía de uso</title>
-<meta name="description" content="Moka vive en la barra e impide que el equipo se suspenda, siempre o durante el tiempo que elijas. Para Linux con GNOME, Windows y macOS.">
+<title>moka: guía de uso</title>
+<meta name="description" content="moka vive en la barra e impide que el equipo se suspenda, siempre o durante el tiempo que elijas. Para Linux con GNOME, Windows y macOS.">
 <link rel="icon" href="../assets/moka.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#content">Ir al contenido</a>
 <header class="top">
-<a class="brand" href="es.html"><img src="../assets/moka.svg" alt="" width="36" height="36">Moka</a>
+<a class="brand" href="es.html"><img src="../assets/moka.svg" alt="" width="36" height="36">moka</a>
 <a class="source" href="https://github.com/jesusrloza/moka">Código fuente</a>
 <nav class="lang" aria-label="Idioma"><a href="index.html" lang="en" hreflang="en" onclick="this.hash = location.hash">English</a><a href="es.html" lang="es" hreflang="es" aria-current="page">Español</a></nav>
 </header>
 <div class="hero">
 <div>
 <h1>Mantén despierto el equipo desde una cafetera</h1>
-<p>Moka vive en la barra e impide que el equipo se suspenda, siempre o durante el tiempo que elijas. Para Linux con GNOME, Windows y macOS.</p>
+<p>moka vive en la barra e impide que el equipo se suspenda, siempre o durante el tiempo que elijas. Para Linux con GNOME, Windows y macOS.</p>
 </div>
-<img src="../assets/screenshot.png" alt="Ventana de Moka en claro y oscuro, con el modo por tiempo activado" width="840" height="530">
+<img src="../assets/captura.png" alt="Ventana de moka en claro y oscuro, con el modo por tiempo activado" width="840" height="530">
 </div>
 <div class="layout">
 <nav class="toc" aria-label="En esta página">
@@ -36,7 +36,7 @@
 <main id="content" tabindex="-1">
 <section aria-labelledby="install">
 <h2 id="install">Instalar</h2>
-<p>Moka se compila desde el código, así que necesitas una versión reciente de <a href="https://rustup.rs">Rust</a> (ejecuta <code>rustup update</code> si ya lo tienes). Para actualizar Moka más adelante, ejecuta <code>git pull</code> y repite el instalador.</p>
+<p>moka se compila desde el código, así que necesitas una versión reciente de <a href="https://rustup.rs">Rust</a> (ejecuta <code>rustup update</code> si ya lo tienes). Para actualizar moka más adelante, ejecuta <code>git pull</code> y repite el instalador.</p>
 <h3 id="linux">Linux</h3>
 <div class="table" role="region" tabindex="0" aria-label="Linux: Dependencia, Para qué">
 <table>
@@ -52,8 +52,8 @@
 <pre tabindex="0"><code>git clone https://github.com/jesusrloza/moka
 cd moka
 ./install.sh</code></pre>
-<p>Instala el ejecutable en <code>~/.cargo/bin</code>, el icono, la entrada del menú de aplicaciones y un servicio de systemd que arranca Moka en cada sesión.</p>
-<p>Moka necesita una sesión de GNOME. En KDE y otros escritorios el icono sale, pero al activarla avisa de que el sistema no aceptó el cambio.</p>
+<p>Instala el ejecutable en <code>~/.cargo/bin</code>, el icono, la entrada del menú de aplicaciones y un servicio de systemd que arranca moka en cada sesión.</p>
+<p>moka necesita una sesión de GNOME. En KDE y otros escritorios el icono sale, pero al activarla avisa de que el sistema no aceptó el cambio.</p>
 <h3 id="windows">Windows</h3>
 <p>Ejecútalo en PowerShell. Rust necesita las herramientas de C++ para enlazar el programa.</p>
 <pre tabindex="0"><code>winget install Git.Git Rustlang.Rustup
@@ -62,13 +62,13 @@ winget install Microsoft.VisualStudio.2022.BuildTools --override "--wait --passi
 <pre tabindex="0"><code>git clone https://github.com/jesusrloza/moka
 cd moka
 powershell -ExecutionPolicy Bypass -File install.ps1</code></pre>
-<p>Instala el ejecutable en <code>%USERPROFILE%\.cargo\bin</code>, la entrada del menú Inicio y otra en la carpeta de Inicio que la arranca en cada sesión. Windows suele esconder los iconos nuevos tras la flecha junto al reloj; arrastra el de Moka fuera para verlo siempre.</p>
+<p>Instala el ejecutable en <code>%USERPROFILE%\.cargo\bin</code>, la entrada del menú Inicio y otra en la carpeta de Inicio que la arranca en cada sesión. Windows suele esconder los iconos nuevos tras la flecha junto al reloj; arrastra el de moka fuera para verlo siempre.</p>
 <h3 id="macos">macOS</h3>
 <pre tabindex="0"><code>xcode-select --install    # compilador y git
 git clone https://github.com/jesusrloza/moka
 cd moka
 ./install.sh</code></pre>
-<p>Instala el ejecutable en <code>~/.cargo/bin</code> y un LaunchAgent que arranca Moka en cada sesión. No crea una app en Aplicaciones: se maneja desde la barra de menús.</p>
+<p>Instala el ejecutable en <code>~/.cargo/bin</code> y un LaunchAgent que arranca moka en cada sesión. No crea una app en Aplicaciones: se maneja desde la barra de menús.</p>
 </section>
 
 <section aria-labelledby="use">
@@ -84,12 +84,12 @@ cd moka
 </tbody>
 </table>
 </div>
-<p>En el menú, «Abrir Moka…» abre la ventana y «Salir» la cierra del todo. En la ventana, «Iniciar» empieza a contar los minutos que hayas puesto.</p>
+<p>En el menú, «Abrir moka…» abre la ventana y «Salir» la cierra del todo. En la ventana, «Iniciar» empieza a contar los minutos que hayas puesto. La interfaz empieza en inglés: elige Español arriba en la ventana y el menú también cambia.</p>
 <h3 id="screen">Mantener la pantalla encendida</h3>
 <p>Activa «Mantener pantalla encendida» para que la pantalla tampoco se atenúe ni se bloquee. Sin esa opción, se apaga como siempre pero el equipo sigue trabajando.</p>
-<p>Moka recuerda esta opción, pero no el modo: siempre arranca apagada.</p>
+<p>moka recuerda esta opción y el idioma, pero no el modo: siempre arranca apagada.</p>
 <h3 id="limits">Lo que no cambia</h3>
-<p>Moka no toca tus ajustes de energía. Le pide al sistema que no suspenda, y el sistema retira esa petición si Moka se cierra o falla. Cerrar la tapa o suspender a mano sigue suspendiendo el equipo.</p>
+<p>moka no toca tus ajustes de energía. Le pide al sistema que no suspenda, y el sistema retira esa petición si moka se cierra o falla. Cerrar la tapa o suspender a mano sigue suspendiendo el equipo.</p>
 </section>
 
 <section aria-labelledby="control">
@@ -99,13 +99,13 @@ cd moka
 <thead><tr><th scope="col">Para</th><th scope="col">Linux</th><th scope="col">Windows</th><th scope="col">macOS</th></tr></thead>
 <tbody>
 <tr><th scope="row">Que no arranque con la sesión</th><td><code>systemctl --user disable moka</code></td><td>Configuración, Aplicaciones, Inicio</td><td><code>launchctl disable gui/$UID/lab.moka</code></td></tr>
-<tr><th scope="row">Volver a ponerla tras «Salir»</th><td>Abre Moka</td><td>Abre Moka</td><td>Ejecuta <code>moka</code> en la terminal</td></tr>
+<tr><th scope="row">Volver a ponerla tras «Salir»</th><td>Abre moka</td><td>Abre moka</td><td>Ejecuta <code>moka</code> en la terminal</td></tr>
 <tr><th scope="row">Ver sus mensajes</th><td><code>journalctl --user -u moka</code></td><td>«Salir», y <code>moka daemon</code> en la terminal</td><td>«Salir», y <code>moka daemon</code> en la terminal</td></tr>
 <tr><th scope="row">Desinstalarla, con sus ajustes</th><td><code>./uninstall.sh</code></td><td><code>powershell -ExecutionPolicy Bypass -File uninstall.ps1</code></td><td><code>./uninstall.sh</code></td></tr>
 </tbody>
 </table>
 </div>
-<p>Lo único que Moka guarda es la opción de la pantalla:</p>
+<p>moka solo guarda la opción de la pantalla y el idioma:</p>
 <div class="table" role="region" tabindex="0" aria-label="Controlar el servicio: Sistema, Archivo de ajustes">
 <table>
 <thead><tr><th scope="col">Sistema</th><th scope="col">Archivo de ajustes</th></tr></thead>
@@ -130,7 +130,7 @@ cd moka
 
 <section aria-labelledby="check">
 <h2 id="check">Ver qué mantiene despierto el equipo</h2>
-<p>Estas órdenes muestran todos los programas que impiden suspender, incluida Moka:</p>
+<p>Estas órdenes muestran todos los programas que impiden suspender, incluida moka:</p>
 <div class="table" role="region" tabindex="0" aria-label="Ver qué mantiene despierto el equipo: Sistema, Orden">
 <table>
 <thead><tr><th scope="col">Sistema</th><th scope="col">Orden</th></tr></thead>

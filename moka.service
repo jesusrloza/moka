@@ -1,5 +1,5 @@
 [Unit]
-Description=Mantiene despierto el equipo desde la barra superior (moka)
+Description=Keeps the computer awake from the tray (moka)
 PartOf=graphical-session.target
 After=graphical-session.target
 
