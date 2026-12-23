@@ -92,8 +92,8 @@ which sends orders to the daemon and starts it if needed.
 - **One protocol.** Windows and macOS have no session bus, so the same D-Bus interface runs over a socket in moka's folder.
 - **Native title bar on GNOME.** The window uses X11 through XWayland on purpose. On Wayland it would have to draw its own
   title bar, with buttons that do not match the system.
-- **Tested on the three systems.** On every push, CI runs clippy and the tests on all of them. On Windows and macOS it also
-  installs moka and checks that the daemon is listening.
+- **Tested on the three systems.** CI runs clippy and the tests on Linux for every code change in `main`, and on all three for
+  every release. On Windows and macOS it also installs moka and checks that the daemon is listening.
 
 I develop moka and use it daily on Ubuntu with GNOME. The Windows and macOS versions have had much less real use, so please
 open an issue if something fails.
@@ -118,6 +118,9 @@ cargo check --target aarch64-apple-darwin
 ```
 
 Tray icons (`assets/moka-*-symbolic.svg`) use fills only: GNOME recolors them and ignores strokes.
+
+Versions follow [Semantic Versioning](https://semver.org). [RELEASING.md](RELEASING.md) explains which number to raise, how
+to publish a release and when CI runs.
 
 ## Credits and license
 
