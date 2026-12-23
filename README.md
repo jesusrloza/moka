@@ -1,11 +1,31 @@
 # Moka
 
 [![CI](https://github.com/jesusrloza/moka/actions/workflows/ci.yml/badge.svg)](https://github.com/jesusrloza/moka/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/jesusrloza/moka)](LICENSE)
+[![Written in Rust](https://img.shields.io/badge/Rust-2024_edition-b7410e?logo=rust)](Cargo.toml)
+[![Linux GNOME](https://img.shields.io/badge/Linux_GNOME-333?logo=linux&logoColor=white)](#install)
+[![Windows](https://img.shields.io/badge/Windows-0078d4)](#install)
+[![macOS](https://img.shields.io/badge/macOS-555?logo=apple&logoColor=white)](#install)
 
-Keeps your computer awake from a coffee pot in the tray. For Linux with GNOME, Windows and macOS, written in Rust. Similar
-to Caffeine or the Awake mode in PowerToys.
+**One click and your computer stays awake.** Moka is a coffee pot in your tray: fill it before a long download, a build or
+a presentation, or set a timer and let it empty itself. One small Rust app for Linux with GNOME, Windows and macOS.
 
 ![Moka window in light and dark themes, with the timed mode on](assets/screenshot.png)
+
+## Why Moka
+
+The usual fix is to change your power settings and then forget to change them back. Moka never touches them. If you know
+Caffeine or the Awake mode in PowerToys, it is the same idea, with the same app on three systems.
+
+- **Safe by design.** Moka asks the system not to suspend, and the system drops that request if Moka closes or crashes. A
+  crash cannot leave your laptop awake all night.
+- **Clear at a glance.** The coffee pot in the tray shows the mode: empty, full or on a timer.
+- **Light.** The background process uses about 8 MB of memory and practically no CPU while idle.[^measured] There is no
+  browser engine inside, just one native executable of 23 MB.
+- **Private.** No network code, no account and no telemetry. The only thing it saves is whether to keep the screen on.
+
+[^measured]: Resident memory of `moka daemon` 0.1.0 on Ubuntu with GNOME, with the window closed. Windows and macOS have
+    not been measured.
 
 ## Modes
 
@@ -18,8 +38,7 @@ to Caffeine or the Awake mode in PowerToys.
 A separate option also keeps the screen on, without dimming or locking. If you leave it off, the screen turns off as usual
 while the computer keeps working.
 
-Moka never edits your power settings. It asks the system not to suspend, and the system drops that request if Moka closes
-or crashes. Closing the lid or suspending by hand still suspends the computer.
+Closing the lid or suspending by hand still suspends the computer.
 
 The interface is in Spanish. The user guide explains the labels in English.
 
