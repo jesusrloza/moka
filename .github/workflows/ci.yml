@@ -1,5 +1,6 @@
 name: CI
 # En main y en los PR, solo Linux. Los tres sistemas, con un tag de versión o a mano: gh workflow run ci.yml
+# A mano, uno solo: gh workflow run ci.yml -f system=macos-latest
 # Cómo se publica una versión: RELEASING.md
 on:
   push:
@@ -10,17 +11,24 @@ on:
   pull_request:
     paths-ignore: ['**.md', 'docs/**']
   workflow_dispatch:
+    inputs:
+      system:
+        description: Which system to test
+        type: choice
+        default: all
+        options: [all, ubuntu-24.04, windows-latest, macos-latest]
 permissions:
   contents: read
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-${{ inputs.system }}
   cancel-in-progress: true
 jobs:
   test:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON((github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && '["ubuntu-latest", "windows-latest", "macos-latest"]' || '["ubuntu-latest"]') }}
+        # ubuntu-24.04 y no latest: lo compilado en un Ubuntu no abre en los anteriores.
+        os: ${{ inputs.system && inputs.system != 'all' && fromJSON(format('["{0}"]', inputs.system)) || fromJSON((github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && '["ubuntu-24.04", "windows-latest", "macos-latest"]' || '["ubuntu-24.04"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -31,6 +39,9 @@ jobs:
           grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml || { echo "::error::$GITHUB_REF_NAME no coincide con la versión de Cargo.toml"; exit 1; }
       - run: rustup update stable --no-self-update && rustup default stable && rustup component add clippy
       - uses: Swatinem/rust-cache@v2
+        with:
+          # Lo compilado vale también si luego falla una prueba.
+          cache-on-failure: true
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
       # El programa de verdad: instalarlo y ver que la cafetera se queda en marcha.
@@ -49,3 +60,59 @@ jobs:
           pgrep -fl 'moka daemon'
           test -S ~/Library/Application\ Support/moka/socket
           ./uninstall.sh
+      # Lo que se descarga de cada versión, probado como lo usaría alguien.
+      - if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
+        shell: bash
+        run: ./package.sh
+      - if: runner.os == 'Linux' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag')
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq xvfb dbus python3-dbus python3-gi libgl1-mesa-dri ./dist/moka-linux-x64.deb
+          systemd-analyze --user verify /usr/lib/systemd/user/moka.service
+          test -e /usr/lib/systemd/user/graphical-session.target.wants/moka.service
+          dbus-run-session -- xvfb-run -a bash -ec '
+            /usr/bin/python3 tests/tray.py & sleep 2
+            code=0; timeout 15 /usr/bin/moka || code=$?
+            test $code = 124
+            pgrep -fl "^/usr/bin/moka daemon"
+            pkill -f "^/usr/bin/moka daemon"; kill %1'
+      - if: runner.os == 'Windows' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag')
+        shell: powershell
+        run: |
+          Remove-Item $env:LOCALAPPDATA\moka\socket -ErrorAction SilentlyContinue
+          Expand-Archive dist\moka-windows-x64.zip $env:RUNNER_TEMP\moka
+          Start-Process $env:RUNNER_TEMP\moka\moka.exe daemon
+          Start-Sleep 5
+          Get-Process moka
+          if (-not (Test-Path $env:LOCALAPPDATA\moka\socket)) { throw 'no atiende a la ventana' }
+          Stop-Process -Name moka -Force
+      - if: runner.os == 'macOS' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag')
+        run: |
+          ditto -x -k dist/moka-macos-arm64.zip /tmp/app
+          codesign --verify --strict /tmp/app/moka.app
+          open /tmp/app/moka.app
+          sleep 15
+          pgrep -fl '/tmp/app/moka.app.* daemon'
+          test -S ~/Library/Application\ Support/moka/socket
+      - if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ runner.os }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+  publish:
+    if: github.ref_type == 'tag'
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "moka ${GITHUB_REF_NAME#v}" --generate-notes dist/*
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

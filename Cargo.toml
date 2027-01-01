@@ -23,3 +23,6 @@ winit = { version = "0.30.13", default-features = false }
 [target.'cfg(windows)'.dependencies]
 uds_windows = "1.2.1"
 windows-sys = { version = "0.61.2", features = ["Win32_System_Console", "Win32_System_Power"] }
+
+[profile.release]
+strip = true

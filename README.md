@@ -1,5 +1,6 @@
 # moka
 
+[![Release](https://img.shields.io/github/v/release/jesusrloza/moka)](https://github.com/jesusrloza/moka/releases/latest)
 [![CI](https://github.com/jesusrloza/moka/actions/workflows/ci.yml/badge.svg)](https://github.com/jesusrloza/moka/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/github/license/jesusrloza/moka)](LICENSE)
 [![Written in Rust](https://img.shields.io/badge/Rust-2024_edition-b7410e?logo=rust)](Cargo.toml)
@@ -21,7 +22,7 @@ Caffeine or the Awake mode in PowerToys, it is the same idea, with the same app 
   crash cannot leave your laptop awake all night.
 - **Clear at a glance.** The coffee pot in the tray shows the mode: empty, full or on a timer.
 - **Light.** The background process uses about 8 MB of memory and practically no CPU while idle.[^measured] There is no
-  browser engine inside, just one native executable of 23 MB.
+  browser engine inside, just one native executable of 17 MB.
 - **Private.** No network code, no account and no telemetry. It only saves the language and whether to keep the screen on.
 
 [^measured]: Resident memory of `moka daemon` 0.1.0 on Ubuntu with GNOME, with the window closed. Windows and macOS have
@@ -49,7 +50,39 @@ The full guide covers setup and use on each system. It is a web page inside the 
 
 ## Install
 
-You need a recent version of [Rust](https://rustup.rs).
+Download moka for your system. There is no account.
+
+| System | Download |
+|---|---|
+| **Ubuntu 24.04 or later, Debian 13 or later** (GNOME) | [moka-linux-x64.deb](https://github.com/jesusrloza/moka/releases/latest/download/moka-linux-x64.deb) |
+| **Other Linux with GNOME** (x64, glibc 2.39 or later) | [moka-linux-x64.tar.gz](https://github.com/jesusrloza/moka/releases/latest/download/moka-linux-x64.tar.gz) |
+| **Windows** (x64) | [moka-windows-x64.zip](https://github.com/jesusrloza/moka/releases/latest/download/moka-windows-x64.zip) |
+| **macOS** (Apple Silicon) | [moka-macos-arm64.zip](https://github.com/jesusrloza/moka/releases/latest/download/moka-macos-arm64.zip) |
+
+**Ubuntu and Debian.** In the folder with the download, run `sudo apt install ./moka-linux-x64.deb`, then open moka from
+your applications. From the next session it starts by itself. To remove it, run `sudo apt remove moka`.
+
+**Other Linux.** You need the AppIndicator extension. In the folder with the download, run:
+
+```bash
+mkdir -p ~/.local && tar xzf moka-linux-x64.tar.gz -C ~/.local --strip-components=1
+systemctl --user daemon-reload && systemctl --user enable --now moka
+```
+
+**Windows.** Right-click the ZIP, choose **Extract All** and open `moka.exe`. The first time, Windows may say that it
+protected your PC: choose **More info** and then **Run anyway**. The coffee pot may be behind the arrow next to the clock.
+To start it with Windows, press `Win+R`, type `shell:startup` and put a shortcut to `moka.exe` in that folder.
+
+**macOS.** Open the ZIP and move moka to Applications. The first time, macOS will not open it: go to **System Settings →
+Privacy & Security** and choose **Open Anyway**. To start it with your Mac, add it in **General → Login Items**.
+
+Windows and macOS show those warnings because moka is not signed with a paid certificate. If you prefer, build it
+yourself. To update, quit moka from its menu, download the new version and repeat the steps.
+[All versions](https://github.com/jesusrloza/moka/releases).
+
+### Build it yourself
+
+This also works on a Mac with Intel. You need a recent version of [Rust](https://rustup.rs).
 
 **Linux and macOS**
 
